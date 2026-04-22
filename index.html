@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vegetable Growth Tracker - 野菜の生育管理</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background-color: #f0fdf4;
+        }
+        .card {
+            transition: transform 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #22c55e;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <!-- Navigation -->
+    <nav class="bg-green-600 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+            <h1 class="text-xl font-bold flex items-center gap-2">
+                <span>🥬</span> 生育管理アプリ
+            </h1>
+            <button onclick="showModal('addModal')" class="bg-white text-green-600 px-4 py-2 rounded-full font-bold hover:bg-green-50 transition">
+                + 野菜を追加
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-5xl mx-auto px-4 py-8">
+        
+        <!-- Summary Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border-b-4 border-green-500">
+                <p class="text-sm text-gray-500">栽培中</p>
+                <h2 id="count-growing" class="text-3xl font-bold">0</h2>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border-b-4 border-blue-500">
+                <p class="text-sm text-gray-500">水やりが必要</p>
+                <h2 id="count-water" class="text-3xl font-bold text-blue-600">0</h2>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border-b-4 border-orange-500">
+                <p class="text-sm text-gray-500">収穫間近</p>
+                <h2 id="count-harvest" class="text-3xl font-bold text-orange-500">0</h2>
+            </div>
+        </div>
+
+        <!-- Plant List -->
+        <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+            🌱 栽培リスト
+        </h3>
+        <div id="plant-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Cards will be injected here -->
+            <div class="col-span-full py-12 text-center text-gray-400">
+                <p>まだ野菜が登録されていません。上のボタンから追加してください！</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add Plant Modal -->
+    <div id="addModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-300">
+            <div class="p-6">
+                <h2 class="text-xl font-bold mb-4">新しい野菜を登録</h2>
+                <form id="plantForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">野菜の名前</label>
+                        <input type="text" id="p-name" required placeholder="例: ミニトマト" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm p-3 bg-gray-50 focus:ring-green-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">種類</label>
+                        <select id="p-type" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm p-3 bg-gray-50 outline-none">
+                            <option value="果菜類">果菜類 (トマト, ナス等)</option>
+                            <option value="葉菜類">葉菜類 (レタス, ホウレン草等)</option>
+                            <option value="根菜類">根菜類 (ダイコン, ニンジン等)</option>
+                            <option value="ハーブ">ハーブ</option>
+                            <option value="その他">その他</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">植え付け日</label>
+                            <input type="date" id="p-date" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm p-2 bg-gray-50 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">収穫予定日</label>
+                            <input type="date" id="p-harvest" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm p-2 bg-gray-50 outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">メモ</label>
+                        <textarea id="p-memo" rows="2" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm p-3 bg-gray-50 outline-none" placeholder="肥料のタイミングなど"></textarea>
+                    </div>
+                    <div class="flex gap-3 pt-2">
+                        <button type="button" onclick="hideModal('addModal')" class="flex-1 bg-gray-100 text-gray-600 py-3 rounded-xl hover:bg-gray-200 transition">キャンセル</button>
+                        <button type="submit" class="flex-1 bg-green-600 text-white py-3 rounded-xl hover:bg-green-700 transition font-bold">保存する</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-8 left-1/2 -translate-x-1/2 bg-gray-800 text-white px-6 py-3 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300">
+        メッセージ
+    </div>
+
+    <script>
+        // State management
+        let plants = JSON.parse(localStorage.getItem('veg_tracker_plants')) || [];
+
+        // DOM Elements
+        const plantForm = document.getElementById('plantForm');
+        const container = document.getElementById('plant-container');
+        const toast = document.getElementById('toast');
+
+        // Initial Load
+        window.addEventListener('load', () => {
+            renderPlants();
+            updateStats();
+        });
+
+        // Form Submission
+        plantForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const newPlant = {
+                id: Date.now(),
+                name: document.getElementById('p-name').value,
+                type: document.getElementById('p-type').value,
+                date: document.getElementById('p-date').value,
+                harvest: document.getElementById('p-harvest').value,
+                memo: document.getElementById('p-memo').value,
+                lastWatered: new Date().toISOString(),
+                createdAt: new Date().toISOString()
+            };
+
+            plants.push(newPlant);
+            saveData();
+            renderPlants();
+            updateStats();
+            hideModal('addModal');
+            plantForm.reset();
+            showToast('野菜を登録しました！');
+        });
+
+        // Save to LocalStorage
+        function saveData() {
+            localStorage.setItem('veg_tracker_plants', JSON.stringify(plants));
+        }
+
+        // Render UI
+        function renderPlants() {
+            if (plants.length === 0) {
+                container.innerHTML = `<div class="col-span-full py-12 text-center text-gray-400"><p>まだ野菜が登録されていません。</p></div>`;
+                return;
+            }
+
+            container.innerHTML = plants.map(plant => {
+                const plantingDate = new Date(plant.date);
+                const daysPassed = Math.floor((new Date() - plantingDate) / (1000 * 60 * 60 * 24));
+                
+                return `
+                    <div class="card bg-white rounded-2xl shadow-sm overflow-hidden border border-green-100 flex flex-col">
+                        <div class="p-5 flex-grow">
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="text-xs font-bold px-2 py-1 bg-green-100 text-green-700 rounded-full">${plant.type}</span>
+                                <button onclick="deletePlant(${plant.id})" class="text-gray-300 hover:text-red-500 transition">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            </div>
+                            <h4 class="text-xl font-bold mb-1">${plant.name}</h4>
+                            <p class="text-sm text-gray-500 mb-4">栽培開始から ${daysPassed >= 0 ? daysPassed : 0} 日目</p>
+                            
+                            <div class="space-y-2 mb-4">
+                                <div class="flex items-center text-sm">
+                                    <span class="w-20 text-gray-400">植付日:</span>
+                                    <span>${plant.date}</span>
+                                </div>
+                                <div class="flex items-center text-sm">
+                                    <span class="w-20 text-gray-400">収穫予定:</span>
+                                    <span>${plant.harvest || '未設定'}</span>
+                                </div>
+                            </div>
+
+                            ${plant.memo ? `<p class="text-xs bg-gray-50 p-2 rounded text-gray-600 italic">"${plant.memo}"</p>` : ''}
+                        </div>
+                        
+                        <div class="p-4 bg-green-50 flex items-center justify-between border-t border-green-100">
+                            <div class="text-xs text-gray-500">
+                                最終水やり: ${timeAgo(new Date(plant.lastWatered))}
+                            </div>
+                            <button onclick="waterPlant(${plant.id})" class="bg-blue-500 text-white text-xs px-3 py-1.5 rounded-lg hover:bg-blue-600 transition flex items-center gap-1 shadow-sm">
+                                💧 水やり
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Actions
+        window.deletePlant = (id) => {
+            if (confirm('この野菜の記録を削除しますか？')) {
+                plants = plants.filter(p => p.id !== id);
+                saveData();
+                renderPlants();
+                updateStats();
+                showToast('削除しました');
+            }
+        };
+
+        window.waterPlant = (id) => {
+            const plant = plants.find(p => p.id === id);
+            if (plant) {
+                plant.lastWatered = new Date().toISOString();
+                saveData();
+                renderPlants();
+                showToast(`${plant.name}に水をあげました！`);
+            }
+        };
+
+        // UI Helpers
+        function updateStats() {
+            document.getElementById('count-growing').textContent = plants.length;
+            
+            // Logic for water (simulated: older than 24h)
+            const needWater = plants.filter(p => {
+                const hours = (new Date() - new Date(p.lastWatered)) / (1000 * 60 * 60);
+                return hours > 24;
+            }).length;
+            document.getElementById('count-water').textContent = needWater;
+
+            // Logic for harvest (within 7 days)
+            const nearHarvest = plants.filter(p => {
+                if (!p.harvest) return false;
+                const days = (new Date(p.harvest) - new Date()) / (1000 * 60 * 60 * 24);
+                return days >= 0 && days <= 7;
+            }).length;
+            document.getElementById('count-harvest').textContent = nearHarvest;
+        }
+
+        function showModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function hideModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function showToast(msg) {
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            setTimeout(() => toast.classList.add('opacity-0'), 3000);
+        }
+
+        function timeAgo(date) {
+            const seconds = Math.floor((new Date() - date) / 1000);
+            if (seconds < 60) return 'たった今';
+            const minutes = Math.floor(seconds / 60);
+            if (minutes < 60) return `${minutes}分前`;
+            const hours = Math.floor(minutes / 60);
+            if (hours < 24) return `${hours}時間前`;
+            return `${Math.floor(hours / 24)}日前`;
+        }
+    </script>
+</body>
+</html>
